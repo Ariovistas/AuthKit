@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your notes · Notes demo</title>
+  <link rel="stylesheet" th:href="@{/css/demo.css}">
+</head>
+<body>
+<header><div class="brand">Notes <span>demo app</span></div><a th:href="@{/}">Back</a></header>
+<main>
+  <div class="notice error" th:if="${apiError}" th:text="${apiError}">error</div>
+  <div class="card" th:if="${notes}">
+    <h1 th:text="${name} + '\'s notes'">Notes</h1>
+    <p class="muted">Fetched from the demo API with your access token. The API checked it with AuthKit first.</p>
+    <div th:each="n : ${notes}" style="margin:12px 0">
+      <strong th:text="${n.title}">title</strong>
+      <div th:text="${n.body}">body</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

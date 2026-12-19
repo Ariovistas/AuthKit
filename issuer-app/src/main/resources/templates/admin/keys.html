@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="grid2">
+    <div class="card">
+      <h2>ID token signing keys</h2>
+      <p class="muted" th:text="'RS256, 3072-bit. Retired keys stay published for ' + ${overlap.toHours()} + ' hours so tokens they signed still verify.'">x</p>
+      <div class="split" th:if="${viewerIsAdmin}">
+        <form method="post" th:action="@{/admin/keys/next}"><button class="secondary" type="submit">Publish next key</button></form>
+        <form method="post" th:action="@{/admin/keys/rotate}"><button type="submit">Rotate now</button></form>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Encryption keyring</h2>
+      <p class="muted">Seals TOTP seeds and private signing keys (AES-256-GCM). Values sealed under an older key still open while it stays listed.</p>
+      <p>Active key <span class="mono" th:text="${activeEncryptionKey}">k1</span> · listed:
+        <span class="mono" th:each="k, i : ${keyring}" th:text="${k} + ${i.last ? '' : ', '}">k1</span></p>
+      <p class="muted" th:text="${staleSeeds} + ' authenticator seed(s) sealed under an older key (resealed at their next use).'">0</p>
+    </div>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th>Key id</th><th>Status</th><th>Created (UTC)</th><th>Activated</th><th>Retired</th><th>In JWKS</th></tr>
+      <tr th:each="k : ${keys}">
+        <td class="mono" th:text="${k.kid}">kid</td>
+        <td><span class="pill" th:classappend="${k.status}" th:text="${k.status}">ACTIVE</span></td>
+        <td th:text="${#temporals.format(k.createdAt, 'yyyy-MM-dd HH:mm', 'UTC')}">t</td>
+        <td th:text="${k.activatedAt == null ? '' : #temporals.format(k.activatedAt, 'yyyy-MM-dd HH:mm', 'UTC')}">t</td>
+        <td th:text="${k.retiredAt == null ? '' : #temporals.format(k.retiredAt, 'yyyy-MM-dd HH:mm', 'UTC')}">t</td>
+        <td><span class="pill" th:classappend="${k.published} ? 'yes' : 'no'" th:text="${k.published} ? 'yes' : 'no'">yes</span></td>
+      </tr>
+    </table>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

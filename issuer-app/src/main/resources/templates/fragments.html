@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · AuthKit'">AuthKit</title>
+  <link rel="stylesheet" th:href="@{/css/authkit.css}">
+</head>
+<body>
+<header class="top" th:fragment="header">
+  <a class="brand" th:href="@{/}"><span class="mark">AK</span><span>Auth<em>Kit</em></span></a>
+  <nav th:if="${viewer != null}">
+    <th:block th:unless="${viewerRestricted}">
+      <a th:href="@{/account}">Account</a>
+      <a th:href="@{/account/security}">Security</a>
+      <a th:if="${viewerCanConsole}" th:href="@{/admin}">Console</a>
+    </th:block>
+    <span class="who" th:text="${viewer}">user</span>
+    <form class="inline" th:action="@{/logout}" method="post"><button class="link" type="submit">Sign out</button></form>
+  </nav>
+</header>
+
+<th:block th:fragment="flash">
+  <div class="notice" th:if="${message}" th:text="${message}">message</div>
+  <div class="notice error" th:if="${error}" th:text="${error}">error</div>
+</th:block>
+
+<nav class="tabs" th:fragment="tabs">
+  <a th:href="@{/admin}" th:classappend="${tab == 'overview'} ? 'on'">Overview</a>
+  <a th:href="@{/admin/accounts}" th:classappend="${tab == 'accounts'} ? 'on'">Accounts</a>
+  <a th:href="@{/admin/apps}" th:classappend="${tab == 'apps'} ? 'on'">Apps</a>
+  <a th:href="@{/admin/grants}" th:classappend="${tab == 'grants'} ? 'on'">Grants</a>
+  <a th:href="@{/admin/keys}" th:classappend="${tab == 'keys'} ? 'on'">Keys</a>
+  <a th:href="@{/admin/approvals}" th:classappend="${tab == 'approvals'} ? 'on'">Approvals</a>
+  <a th:href="@{/admin/audit}" th:classappend="${tab == 'audit'} ? 'on'">Audit</a>
+</nav>
+
+<footer th:fragment="footer">AuthKit · OAuth 2.1 and OpenID Connect issuer · Apache-2.0</footer>
+</body>
+</html>

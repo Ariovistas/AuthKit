@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Allow access')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <div class="card narrow">
+    <div class="split">
+      <div class="app-badge" th:text="${#strings.substring(clientName, 0, 1)}">P</div>
+      <div><h1 th:text="${clientName}">App</h1>
+        <p class="muted flush">wants to use your AuthKit account <strong th:text="${login}">login</strong></p></div>
+    </div>
+    <form method="post" th:action="@{/oauth2/authorize}">
+      <input type="hidden" name="client_id" th:value="${clientId}">
+      <input type="hidden" name="state" th:value="${state}">
+      <h3 class="mt" th:unless="${#lists.isEmpty(scopes)}">It is asking to</h3>
+      <ul class="scopes">
+        <li th:each="s : ${scopes}">
+          <input type="checkbox" name="scope" th:value="${s.scope}" th:id="${s.scope}" checked>
+          <label class="check flush" th:for="${s.scope}"><span th:text="${s.description}">desc</span>
+            <span class="mono muted" th:text="${s.scope}">scope</span></label>
+        </li>
+      </ul>
+      <p class="muted" th:unless="${#lists.isEmpty(approved)}">
+        Already allowed: <span th:each="s, i : ${approved}" th:text="${s.description} + ${i.last ? '' : ', '}">x</span></p>
+      <p class="muted">You can take this back at any time from your account page.</p>
+      <div class="button-row">
+        <button type="submit" id="submit-consent">Allow</button>
+        <button class="secondary" type="submit" form="cancel-consent-form" id="cancel-consent">Cancel</button>
+      </div>
+    </form>
+    <!-- Cancelling posts no scopes, which the authorization endpoint answers with access_denied. -->
+    <form method="post" th:action="@{/oauth2/authorize}" id="cancel-consent-form">
+      <input type="hidden" name="client_id" th:value="${clientId}">
+      <input type="hidden" name="state" th:value="${state}">
+    </form>
+  </div>
+</main>
+</body>
+</html>

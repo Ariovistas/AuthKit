@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Your account')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card">
+    <h1 th:text="'Hello, ' + ${account.displayName}">Hello</h1>
+    <p class="muted">Login <strong th:text="${account.login}">login</strong> ·
+      <span class="pill" th:classappend="${account.status}" th:text="${account.status}">ACTIVE</span>
+      <span class="pill role" th:each="r : ${account.roles}" th:if="${r != 'USER'}" th:text="${r}">ADMIN</span></p>
+    <div class="notice warn" th:unless="${totp.active}">
+      Your account is protected by a password only. <a th:href="@{/account/security}">Add an authenticator app</a>.
+    </div>
+  </div>
+  <div class="card">
+    <h2>Apps with access</h2>
+    <p class="muted" th:if="${#lists.isEmpty(grants)}">No app has signed you in yet.</p>
+    <table th:unless="${#lists.isEmpty(grants)}">
+      <tr><th>App</th><th>Signed in</th><th>Refreshes</th><th>Status</th><th></th></tr>
+      <tr th:each="g : ${grants}">
+        <td class="mono" th:text="${g.clientId}">client</td>
+        <td th:text="${#temporals.format(g.createdAt, 'yyyy-MM-dd HH:mm')}">time</td>
+        <td th:text="${g.generation > 0 ? g.generation - 1 : 0}">0</td>
+        <td><span class="pill" th:classappend="${g.status}" th:text="${g.status}">ACTIVE</span>
+          <span class="muted" th:if="${g.revokedReason}" th:text="${#strings.toLowerCase(g.revokedReason)}">reason</span></td>
+        <td class="actions">
+          <form th:if="${g.status == 'ACTIVE'}" class="inline" method="post" th:action="@{/account/grants/{id}/revoke(id=${g.authorizationId})}">
+            <button class="secondary small" type="submit">Remove access</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <div class="card" th:unless="${#lists.isEmpty(allowedApps)}">
+    <h2>Permissions you approved</h2>
+    <table>
+      <tr><th>App</th><th>Allowed</th><th></th></tr>
+      <tr th:each="a : ${allowedApps}">
+        <td th:text="${a[1]}">app</td>
+        <td class="mono" th:text="${a[2]}">scopes</td>
+        <td class="actions"><form class="inline" method="post" th:action="@{/account/apps/{c}/forget(c=${a[0]})}">
+          <button class="secondary small" type="submit">Forget</button></form></td>
+      </tr>
+    </table>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

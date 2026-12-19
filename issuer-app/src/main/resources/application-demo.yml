@@ -1,0 +1,58 @@
+# Demo profile: synthetic fixture accounts and the two demo clients.
+# These secrets and passwords are published on purpose. Never use this profile outside your machine.
+authkit:
+  token-digest-key: ${AUTHKIT_TOKEN_DIGEST_KEY:ZGVtby1vbmx5LWRpZ2VzdC1rZXktbm90LWZvci1wcm9kdWN0aW9uIQ==}
+  encryption-keys:
+    k1: ${AUTHKIT_ENCRYPTION_KEY:ZGVtby1vbmx5LWVuY3J5cHRpb24ta2V5LTMyYnl0ZXM=}
+  limits:
+    # The walkthrough signs in many times from 127.0.0.1 within a minute.
+    login-per-source: 120
+  clients:
+    - client-id: demo-rp
+      client-name: AuthKit demo web app
+      secret: demo-rp-secret-change-me-0001
+      kind: web
+      redirect-uris:
+        - http://127.0.0.1:8081/login/oauth2/code/authkit
+      post-logout-redirect-uris:
+        - http://127.0.0.1:8081/
+      scopes: [openid, profile, notes.read]
+    # A third-party style app: people see a consent screen before its first sign-in.
+    - client-id: partner-dashboard
+      client-name: Partner Dashboard
+      secret: demo-partner-secret-change-me-0003
+      kind: web
+      require-consent: true
+      redirect-uris:
+        - http://127.0.0.1:8083/callback
+      scopes: [openid, profile, notes.read]
+    - client-id: authkit-demo-api
+      client-name: AuthKit demo API
+      secret: demo-api-secret-change-me-0002
+      kind: resource-server
+      introspection-audience: authkit-demo-api
+  demo:
+    # Administrators must use an authenticator app. These demo seeds are published on purpose, so
+    # the walkthrough (and you, with any authenticator app) can produce codes. Fake values only.
+    accounts:
+      - login: ada
+        display-name: Ada (demo admin)
+        password: lantern harbor seven quiet owls
+        role: ADMIN
+        totp-secret: DEMOADAAUTHKITTOTPSEED2345672345
+      - login: grace
+        display-name: Grace (second admin)
+        password: violet lighthouse counts the tides
+        role: ADMIN
+        totp-secret: DEMOGRACEAUTHKITTOTPSEED23456723
+      - login: max
+        display-name: Max (auditor)
+        password: silver compass reads the old map
+        role: AUDITOR
+        totp-secret: DEMOMAXAUTHKITTOTPSEED2345672345
+      - login: alice
+        display-name: Alice Example
+        password: tangerine kite under the bridge
+      - login: bob
+        display-name: Bob Example
+        password: copper meadow walks at noon

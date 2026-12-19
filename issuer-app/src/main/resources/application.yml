@@ -1,0 +1,82 @@
+server:
+  port: ${PORT:9000}
+  servlet:
+    session:
+      cookie:
+        name: AUTHKIT_SESSION
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: authkit-issuer
+  datasource:
+    # Default: an in-memory H2 database in PostgreSQL mode, so the beta runs with no setup.
+    # Use the "postgres" profile for a real PostgreSQL database.
+    url: jdbc:h2:mem:authkit;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  flyway:
+    enabled: true
+    # Shared migrations plus vendor-specific ones (the PostgreSQL append-only audit trigger).
+    locations: classpath:db/migration,classpath:db/{vendor}
+  thymeleaf:
+    cache: false
+
+authkit:
+  issuer: ${AUTHKIT_ISSUER:http://localhost:9000}
+  # Required. A base64 key of 32+ random bytes, e.g. `openssl rand -base64 32`.
+  token-digest-key: ${AUTHKIT_TOKEN_DIGEST_KEY:}
+  access-token-ttl: 5m
+  refresh-token-ttl: 7d
+  family-absolute-lifetime: 30d
+  authorization-code-ttl: 5m
+  invitation-ttl: 72h
+  bootstrap-admin: ${AUTHKIT_BOOTSTRAP_ADMIN:}
+  # Required. Keyring for TOTP seeds and private signing keys: id -> base64 of 32 random bytes.
+  # Rotate by adding a new id, pointing active-encryption-key at it, and keeping the old id listed.
+  encryption-keys:
+    k1: ${AUTHKIT_ENCRYPTION_KEY:}
+  active-encryption-key: k1
+  session-absolute-lifetime: 8h
+  signing-key-overlap: 48h
+  approval-ttl: 24h
+  audit-retention: 90d
+  mfa:
+    required-for-admins: true
+    issuer-label: AuthKit
+  limits:
+    login-per-account: 5
+    login-per-account-window: 5m
+    login-per-source: 30
+    login-per-source-window: 1m
+    second-factor-per-account: 5
+    second-factor-per-account-window: 5m
+    token-per-client: 300
+    token-per-client-window: 1m
+  scope-audiences:
+    "[notes.read]": authkit-demo-api
+  scope-descriptions:
+    "[notes.read]": Read your notes in the Notes API
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: authkit-issuer
+
+logging:
+  pattern:
+    # Every line carries the request id (also returned as X-Request-Id and stored with audit events).
+    correlation: "[%X{request_id:-}] "
+  level:
+    root: INFO
+    org.springframework.security: WARN

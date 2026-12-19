@@ -1,0 +1,6 @@
+# Use a real PostgreSQL database (see compose.yaml): --spring.profiles.active=postgres[,demo]
+spring:
+  datasource:
+    url: ${AUTHKIT_DB_URL:jdbc:postgresql://localhost:5432/authkit}
+    username: ${AUTHKIT_DB_USER:authkit}
+    password: ${AUTHKIT_DB_PASSWORD:authkit}

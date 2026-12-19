@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Accept invitation')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <div class="card narrow">
+    <div th:if="${activated}">
+      <h1>Your account is ready</h1>
+      <p>You can now sign in as <strong th:text="${activated}">login</strong>.</p>
+      <p><a class="button" th:href="@{/login}">Go to sign in</a></p>
+    </div>
+    <div th:unless="${activated}">
+      <div th:if="${login == null}">
+        <h1>Invitation not valid</h1>
+        <p>This invitation link is not valid or has expired. Ask your administrator for a new one.</p>
+      </div>
+      <div th:if="${login != null}">
+        <h1>Set your password</h1>
+        <p>Welcome, <strong th:text="${login}">login</strong>. Choose a password of at least 15 characters.
+          A short phrase is easiest to remember, and password managers are welcome.</p>
+        <div class="notice error" th:if="${error}" th:text="${error}">error</div>
+        <form th:action="@{/invite}" method="post">
+          <input type="hidden" name="token" th:value="${token}">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" minlength="15" maxlength="64" required>
+          <label for="confirmation">Repeat password</label>
+          <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required>
+          <p><button type="submit">Activate account</button></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

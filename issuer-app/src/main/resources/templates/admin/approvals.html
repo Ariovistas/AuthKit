@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card" th:if="${viewerIsAdmin}">
+    <h2>Ask for a high-risk change</h2>
+    <p class="muted">These changes need a second administrator. The approval is bound to the account as it is now; if the account changes, ask again.</p>
+    <form method="post" th:action="@{/admin/approvals}" class="row">
+      <div><label for="action">Change</label>
+        <select id="action" name="action">
+          <option value="GRANT_ADMIN">Make administrator</option>
+          <option value="RESET_FACTORS">Reset authenticator and recovery codes</option>
+        </select></div>
+      <div><label for="target">Account</label>
+        <select id="target" name="target"><option th:each="l : ${logins}" th:value="${l}" th:text="${l}">l</option></select></div>
+      <div class="grow2"><label for="reason">Why</label><input type="text" id="reason" name="reason" required placeholder="Ticket SEC-142: phone lost"></div>
+      <div class="shrink"><button type="submit">Ask</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Requests</h2>
+    <p class="muted" th:if="${#lists.isEmpty(requests)}">No requests yet.</p>
+    <table th:unless="${#lists.isEmpty(requests)}">
+      <tr><th>Change</th><th>Account</th><th>Asked by</th><th>Why</th><th>State</th><th></th></tr>
+      <tr th:each="r : ${requests}">
+        <td th:text="${r.action.name() == 'GRANT_ADMIN' ? 'Make administrator' : 'Reset authenticator'}">x</td>
+        <td class="mono" th:text="${r.target}">t</td>
+        <td th:text="${r.requester}">r</td>
+        <td class="muted" th:text="${r.reason}">why</td>
+        <td><span class="pill" th:classappend="${r.state}" th:text="${r.state}">PENDING</span>
+          <span class="muted" th:if="${r.approver}" th:text="'by ' + ${r.approver}">by</span></td>
+        <td class="actions" th:if="${viewerIsAdmin and r.state.name() == 'PENDING'}">
+          <form class="inline" method="post" th:action="@{/admin/approvals/{id}/approve(id=${r.id})}"><button class="small" type="submit">Approve</button></form>
+          <form class="inline" method="post" th:action="@{/admin/approvals/{id}/reject(id=${r.id})}"><button class="secondary small" type="submit">Reject</button></form>
+        </td>
+      </tr>
+    </table>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Docker Compose profile. The browser reaches AuthKit at http://localhost:9000, but this container
+# reaches it at http://issuer:9000. So the provider endpoints are listed one by one instead of being
+# discovered from the issuer URL: the browser-facing authorize URL uses localhost, the server-side
+# calls (token, keys, user info, revocation) use the compose service name.
+spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          authkit:
+            authorization-uri: ${AUTHKIT_PUBLIC_URL:http://localhost:9000}/oauth2/authorize
+            token-uri: ${AUTHKIT_INTERNAL_URL:http://issuer:9000}/oauth2/token
+            jwk-set-uri: ${AUTHKIT_INTERNAL_URL:http://issuer:9000}/oauth2/jwks
+            user-info-uri: ${AUTHKIT_INTERNAL_URL:http://issuer:9000}/userinfo
+            user-name-attribute: sub
+
+demo-rp:
+  api-url: ${DEMO_API_URL:http://demo-api:8082}
+  revocation-uri: ${AUTHKIT_INTERNAL_URL:http://issuer:9000}/oauth2/revoke

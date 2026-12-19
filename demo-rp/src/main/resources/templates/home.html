@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes demo · signs in with AuthKit</title>
+  <link rel="stylesheet" th:href="@{/css/demo.css}">
+</head>
+<body>
+<header><div class="brand">Notes <span>demo app</span></div><div class="muted">a separate app that trusts AuthKit</div></header>
+<main>
+  <div class="card narrow" th:if="${name == null}">
+    <h1>Welcome</h1>
+    <p>This app has no passwords of its own. It sends you to AuthKit to sign in.</p>
+    <p><a class="button" th:href="@{/oauth2/authorization/authkit}">Sign in with AuthKit</a></p>
+    <p class="muted">Demo accounts: alice / <code>tangerine kite under the bridge</code>,
+      ada (admin) / <code>lantern harbor seven quiet owls</code>.</p>
+  </div>
+  <div th:if="${name != null}">
+    <div class="card">
+      <h1 th:text="'Signed in as ' + ${name}">Signed in</h1>
+      <div class="actions">
+        <a class="button" th:href="@{/notes}">Call the demo API</a>
+        <form class="inline" th:action="@{/logout}" method="post"><button class="secondary" type="submit">Sign out</button></form>
+      </div>
+    </div>
+    <div class="card">
+      <h2>What AuthKit told this app (ID token claims)</h2>
+      <table>
+        <tr th:each="c : ${claims}"><th th:text="${c.key}">claim</th><td th:text="${c.value}">value</td></tr>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

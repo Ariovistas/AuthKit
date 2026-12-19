@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Verify')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <div class="card narrow">
+    <h1>Enter your code</h1>
+    <p class="lead">Open your authenticator app and enter the 6-digit code for <strong th:text="${login}">login</strong>.</p>
+    <div class="notice error" th:if="${error}" th:text="${error}">error</div>
+    <form th:action="@{/login/verify}" method="post">
+      <label for="code">Code</label>
+      <input class="code" type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="7" pattern="[0-9 ]{6,7}" autofocus required>
+      <p><button type="submit">Verify</button></p>
+    </form>
+    <details>
+      <summary class="muted">Lost your phone? Use a recovery code</summary>
+      <form th:action="@{/login/recovery}" method="post">
+        <label for="recovery">Recovery code</label>
+        <input type="text" id="recovery" name="code" autocomplete="off" placeholder="xxxxx-xxxxx-xxxxx">
+        <p class="muted">A recovery code only lets you set up a new authenticator. You then sign in again.</p>
+        <p><button class="secondary" type="submit">Use recovery code</button></p>
+      </form>
+    </details>
+  </div>
+</main>
+</body>
+</html>

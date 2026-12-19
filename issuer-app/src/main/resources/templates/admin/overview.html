@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="stats">
+    <div class="stat" th:each="s : ${stats}"><div class="n" th:text="${s.value}">0</div><div class="l" th:text="${s.key}">label</div></div>
+  </div>
+  <div class="card">
+    <h2>Security events, last 24 hours (UTC)</h2>
+    <div th:utext="${chart}">chart</div>
+    <div class="legend"><span><i class="ok"></i>success</span><span><i class="denied"></i>denied</span><span><i class="other"></i>other</span></div>
+  </div>
+  <div class="card">
+    <div class="split between"><h2>Latest events</h2><a th:href="@{/admin/audit}">All events</a></div>
+    <table>
+      <tr><th>When (UTC)</th><th>Event</th><th>Actor</th><th>Target</th><th>Outcome</th></tr>
+      <tr th:each="e : ${events}">
+        <td th:text="${#temporals.format(e.at, 'MM-dd HH:mm:ss', 'UTC')}">t</td>
+        <td class="mono" th:text="${e.type}">type</td>
+        <td th:text="${e.actor}">actor</td>
+        <td class="muted" th:text="${e.target}">target</td>
+        <td><span class="pill" th:classappend="${e.outcome}" th:text="${e.outcome}">SUCCESS</span></td>
+      </tr>
+    </table>
+    <p class="muted">ID tokens are signed with key <span class="mono" th:text="${activeKid}">kid</span>.</p>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+server:
+  port: ${PORT:8081}
+  servlet:
+    session:
+      cookie:
+        name: DEMO_RP_SESSION
+
+spring:
+  application:
+    name: authkit-demo-rp
+  security:
+    oauth2:
+      client:
+        registration:
+          authkit:
+            provider: authkit
+            client-id: demo-rp
+            client-secret: ${DEMO_RP_SECRET:demo-rp-secret-change-me-0001}
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: [openid, profile, notes.read]
+
+demo-rp:
+  api-url: ${DEMO_API_URL:http://127.0.0.1:8082}
+
+---
+# Everywhere except the Docker Compose setup (see application-docker.yml), the app finds AuthKit's
+# endpoints through OpenID discovery at the issuer URL.
+spring:
+  config:
+    activate:
+      on-profile: "!docker"
+  security:
+    oauth2:
+      client:
+        provider:
+          authkit:
+            issuer-uri: ${AUTHKIT_ISSUER:http://localhost:9000}

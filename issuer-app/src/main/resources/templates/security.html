@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Security')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <h1>Sign-in security</h1>
+  <p class="lead">How you prove it is you.</p>
+  <div class="grid2">
+    <div class="card">
+      <h2>Authenticator app</h2>
+      <th:block th:if="${totp.active}">
+        <p><span class="pill yes">On</span> since <span th:text="${#temporals.format(totp.confirmedAt, 'yyyy-MM-dd')}">date</span>.
+          You have <strong th:text="${totp.recoveryCodesLeft}">10</strong> unused recovery codes.</p>
+        <div class="split">
+          <a class="button secondary" th:href="@{/account/security/setup}">Move to a new phone</a>
+          <form class="inline" method="post" th:action="@{/account/security/recovery-codes}">
+            <button class="secondary" type="submit">New recovery codes</button></form>
+          <form class="inline" method="post" th:action="@{/account/security/remove}" th:unless="${account.privileged}">
+            <button class="danger" type="submit">Remove</button></form>
+        </div>
+      </th:block>
+      <th:block th:unless="${totp.active}">
+        <p><span class="pill no">Off</span> Add a 6-digit code from an app such as Google Authenticator,
+          Microsoft Authenticator or 1Password to every sign-in.</p>
+        <a class="button" th:href="@{/account/security/setup}">Set up</a>
+      </th:block>
+    </div>
+    <div class="card">
+      <h2>Change password</h2>
+      <form method="post" th:action="@{/account/security/password}">
+        <label for="current">Current password</label>
+        <input type="password" id="current" name="current" autocomplete="current-password" required>
+        <label for="password">New password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required>
+        <label for="confirmation">New password again</label>
+        <input type="password" id="confirmation" name="confirmation" autocomplete="new-password" required>
+        <p class="muted" th:text="'At least ' + ${minLength} + ' characters. A few unrelated words work well. Changing it signs you out everywhere else.'">rules</p>
+        <button type="submit">Change password</button>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

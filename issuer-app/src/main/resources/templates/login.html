@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <div class="card narrow">
+    <h1>Sign in</h1>
+    <p class="lead">One AuthKit account for every connected app.</p>
+    <div class="notice error" th:if="${param.error}">Sign-in failed. Check your login and password.</div>
+    <div class="notice error" th:if="${throttled}">Too many sign-in attempts. Wait a few minutes, then try again.</div>
+    <div class="notice" th:if="${param.logout}">You are signed out.</div>
+    <div class="notice" th:if="${param.enrolled}">Your authenticator app is set up. Sign in again with a code from it.</div>
+    <div class="notice warn" th:if="${param.expired}">That sign-in took too long. Start again.</div>
+    <form th:action="@{/login}" method="post">
+      <label for="username">Login</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <p><button type="submit">Continue</button></p>
+    </form>
+    <p class="muted">Accounts are invitation-only. Ask an administrator for an invitation link.</p>
+  </div>
+</main>
+</body>
+</html>

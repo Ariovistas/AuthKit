@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card" th:if="${invitationLink}">
+    <h2>Invitation link</h2>
+    <p class="muted">Send this to the person privately. It works once and expires.</p>
+    <code class="secret" th:text="${invitationLink}">link</code>
+  </div>
+  <div class="card" th:if="${viewerIsAdmin}">
+    <h2>Invite someone</h2>
+    <form th:action="@{/admin/invitations}" method="post" class="row">
+      <div><label for="login">Login</label><input type="text" id="login" name="login" required></div>
+      <div><label for="displayName">Display name</label><input type="text" id="displayName" name="displayName"></div>
+      <div><label for="role">Role</label>
+        <select id="role" name="role"><option th:each="r : ${roles}" th:value="${r}" th:text="${#strings.capitalize(#strings.toLowerCase(r))}">User</option></select></div>
+      <div class="shrink"><button type="submit">Invite</button></div>
+    </form>
+    <p class="muted">Administrator rights are given through Approvals, with a second administrator.</p>
+  </div>
+  <div class="card">
+    <h2>Accounts</h2>
+    <table>
+      <tr><th>Login</th><th>Name</th><th>Roles</th><th>Status</th><th>Authenticator</th><th>Last sign-in</th><th></th></tr>
+      <tr th:each="row : ${rows}" th:with="a=${row.account}">
+        <td class="mono" th:text="${a.login}">login</td>
+        <td th:text="${a.displayName}">name</td>
+        <td><span class="pill role" th:each="r : ${a.roles}" th:if="${r != 'USER'}" th:text="${r}">ADMIN</span>
+          <span class="muted" th:if="${#sets.size(a.roles) == 1}">user</span></td>
+        <td><span class="pill" th:classappend="${a.status}" th:text="${a.status}">ACTIVE</span></td>
+        <td><span class="pill" th:classappend="${row.hasAuthenticator} ? 'yes' : 'no'" th:text="${row.hasAuthenticator} ? 'on' : 'off'">on</span></td>
+        <td class="muted" th:text="${a.lastLoginAt == null ? 'never' : #temporals.format(a.lastLoginAt, 'yyyy-MM-dd HH:mm', 'UTC')}">t</td>
+        <td class="actions" th:if="${viewerIsAdmin}">
+          <form th:if="${a.status.name() != 'DISABLED'}" class="inline" method="post" th:action="@{/admin/accounts/{l}/disable(l=${a.login})}">
+            <button class="danger small" type="submit">Disable</button></form>
+          <form th:if="${a.status.name() == 'DISABLED'}" class="inline" method="post" th:action="@{/admin/accounts/{l}/reactivate(l=${a.login})}">
+            <button class="secondary small" type="submit">Reactivate</button></form>
+        </td>
+      </tr>
+    </table>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

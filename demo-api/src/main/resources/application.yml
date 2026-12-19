@@ -1,0 +1,13 @@
+server:
+  port: ${PORT:8082}
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: authkit-demo-api
+
+demo-api:
+  introspection-uri: ${AUTHKIT_ISSUER:http://localhost:9000}/oauth2/introspect
+  client-id: authkit-demo-api
+  client-secret: ${DEMO_API_SECRET:demo-api-secret-change-me-0002}
+  audience: authkit-demo-api

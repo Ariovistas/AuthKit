@@ -1,0 +1,29 @@
+:root { --ink:#16202c; --muted:#5b6878; --line:#dde3ea; --bg:#f5f7fa; --accent:#2856c7; --danger:#b42318; --ok:#067647; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:#fff; border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; }
+header .brand { font-weight:700; letter-spacing:.02em; }
+header .brand span { color:var(--accent); }
+main { max-width: 980px; margin: 32px auto; padding: 0 24px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:24px; }
+.narrow { max-width: 420px; margin: 64px auto; }
+h1 { font-size: 22px; margin: 0 0 16px; } h2 { font-size: 17px; margin: 0 0 12px; }
+label { display:block; font-weight:600; margin:12px 0 4px; }
+input[type=text], input[type=password] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+button, .button { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+button.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
+button.danger { background:var(--danger); }
+form.inline { display:inline; }
+.actions { display:flex; gap:10px; align-items:center; }
+.actions button, .actions .button { margin:0; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:600; }
+.muted { color:var(--muted); }
+.pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#eef2f7; }
+.pill.ACTIVE, .pill.SUCCESS { background:#e6f4ec; color:var(--ok); }
+.pill.REVOKED, .pill.DISABLED, .pill.DENIED { background:#fdecea; color:var(--danger); }
+.pill.INVITED { background:#fff4e0; color:#a15c00; }
+.notice { padding:10px 12px; border-radius:6px; margin-bottom:16px; background:#e8f0fe; }
+.notice.error { background:#fdecea; color:var(--danger); }
+code.link { display:block; word-break:break-all; background:#f1f4f8; padding:8px; border-radius:6px; margin-top:8px; }

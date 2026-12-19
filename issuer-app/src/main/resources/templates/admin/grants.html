@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card">
+    <h2>Grants</h2>
+    <p class="muted">A grant is one sign-in of one person to one app: its refresh token family. Revoking it ends the app's access at once.</p>
+    <table>
+      <tr><th>Account</th><th>App</th><th>Created (UTC)</th><th>Refreshes</th><th>Status</th><th></th></tr>
+      <tr th:each="g : ${grants}">
+        <td class="mono" th:text="${g.login}">login</td>
+        <td class="mono" th:text="${g.clientId}">client</td>
+        <td th:text="${#temporals.format(g.createdAt, 'yyyy-MM-dd HH:mm', 'UTC')}">time</td>
+        <td th:text="${g.generation > 0 ? g.generation - 1 : 0}">0</td>
+        <td><span class="pill" th:classappend="${g.status}" th:text="${g.status}">ACTIVE</span>
+          <span class="muted" th:if="${g.revokedReason}" th:text="${#strings.toLowerCase(g.revokedReason)}">reason</span></td>
+        <td class="actions" th:if="${viewerIsAdmin}">
+          <form th:if="${g.status == 'ACTIVE'}" class="inline" method="post" th:action="@{/admin/grants/{id}/revoke(id=${g.authorizationId})}">
+            <button class="danger small" type="submit">Revoke</button></form></td>
+      </tr>
+    </table>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

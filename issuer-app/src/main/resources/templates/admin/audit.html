@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Console')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <h1>Console</h1>
+  <p class="lead" th:unless="${viewerIsAdmin}">You have read-only access as an auditor.</p>
+  <nav th:replace="~{fragments :: tabs}"></nav>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card">
+    <form method="get" th:action="@{/admin/audit}" class="row">
+      <div><label for="type">Event type starts with</label><input type="text" id="type" name="type" th:value="${type}" placeholder="login."></div>
+      <div><label for="outcome">Outcome</label>
+        <select id="outcome" name="outcome">
+          <option value="">Any</option>
+          <option th:each="o : ${ {'SUCCESS','DENIED','DETECTED'} }" th:value="${o}" th:text="${o}" th:selected="${o == outcome}">o</option>
+        </select></div>
+      <div class="shrink"><button type="submit">Filter</button></div>
+      <div class="shrink nowrap">
+        <a class="button secondary" th:href="@{/admin/audit/export(format='csv',type=${type},outcome=${outcome})}">CSV</a>
+        <a class="button secondary" th:href="@{/admin/audit/export(format='jsonl',type=${type},outcome=${outcome})}">JSON Lines</a>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th>#</th><th>When (UTC)</th><th>Event</th><th>Actor</th><th>Target</th><th>Outcome</th><th>Detail</th></tr>
+      <tr th:each="e : ${page.events}">
+        <td class="muted" th:text="${e.id}">1</td>
+        <td th:text="${#temporals.format(e.at, 'MM-dd HH:mm:ss', 'UTC')}">t</td>
+        <td class="mono" th:text="${e.type}">type</td>
+        <td th:text="${e.actor}">actor</td>
+        <td class="muted" th:text="${e.target}">target</td>
+        <td><span class="pill" th:classappend="${e.outcome}" th:text="${e.outcome}">SUCCESS</span></td>
+        <td class="muted mono" th:text="${e.detail}" th:title="${e.requestId}">detail</td>
+      </tr>
+    </table>
+    <p th:if="${page.nextBefore != null}"><a class="button secondary" th:href="@{/admin/audit(before=${page.nextBefore},type=${type},outcome=${outcome})}">Older events</a></p>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# The whole demo in containers: PostgreSQL, the AuthKit issuer, the demo API and the demo web app.
+#   docker compose up --build
+# Then open http://127.0.0.1:8081 (sign in as alice / tangerine kite under the bridge)
+# and http://localhost:9000/admin (ada / lantern harbor seven quiet owls, plus the demo
+# authenticator code from scripts/totp.sh ada).
+#
+# Only PostgreSQL:   docker compose up -d postgres
+#   java -jar issuer-app/target/authkit-issuer.jar --spring.profiles.active=postgres,demo
+#
+# Every password, key and secret here is a published demo value. Never use them outside your
+# machine. All ports are bound to localhost only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: authkit
+      POSTGRES_USER: authkit
+      POSTGRES_PASSWORD: authkit
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "authkit", "-d", "authkit"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  issuer:
+    build:
+      context: .
+      target: issuer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres,demo
+      AUTHKIT_DB_URL: jdbc:postgresql://postgres:5432/authkit
+      # Browsers reach the issuer at localhost:9000, so that is the issuer URL in every token.
+      AUTHKIT_ISSUER: http://localhost:9000
+    ports:
+      - "127.0.0.1:9000:9000"
+
+  demo-api:
+    build:
+      context: .
+      target: demo-api
+    depends_on:
+      issuer:
+        condition: service_healthy
+    environment:
+      AUTHKIT_ISSUER: http://issuer:9000
+    ports:
+      - "127.0.0.1:8082:8082"
+
+  demo-rp:
+    build:
+      context: .
+      target: demo-rp
+    depends_on:
+      issuer:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "127.0.0.1:8081:8081"

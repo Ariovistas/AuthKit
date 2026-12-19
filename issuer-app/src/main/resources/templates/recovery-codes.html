@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Recovery codes')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+  <div class="card mid">
+    <h1>Save your recovery codes</h1>
+    <p class="lead">Each code works once, if you lose your phone. They are shown only now; earlier codes no longer work.</p>
+    <ol class="codes"><li th:each="c : ${codes}" th:text="${c}">xxxxx-xxxxx-xxxxx</li></ol>
+    <p th:if="${restricted}"><a class="button" th:href="@{/login?enrolled}">Sign in again</a></p>
+    <p th:unless="${restricted}"><a class="button" th:href="@{/account/security}">Done</a></p>
+  </div>
+</main>
+</body>
+</html>
